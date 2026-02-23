@@ -1,11 +1,44 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import DateList from '../components/DateList.jsx';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// Obtenemos las fechas y las ordenamos: las más cercanas primero
+const fechas = await getCollection('fechas');
+const fechasOrdenadas = fechas.sort((a, b) => 
+  new Date(a.data.anio, a.data.mes - 1, a.data.dia).getTime() - 
+  new Date(b.data.anio, b.data.mes - 1, b.data.dia).getTime()
+);
 ---
 
 <Layout>
-	<Welcome />
+  <div class="w-full max-w-4xl mx-auto space-y-12">
+    
+    <header class="text-center space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/10 border border-lime-400/20 text-lime-400 text-xs font-bold uppercase tracking-[0.3em]">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-lime-500"></span>
+        </span>
+        Sistema de Monitoreo Temporal
+      </div>
+      <h1 class="text-6xl md:text-7xl font-black tracking-tighter uppercase italic">
+        Eventos <span class="text-lime-400">Activos</span>
+      </h1>
+      <p class="text-zinc-500 font-medium max-w-lg mx-auto">
+        Busca o selecciona un objetivo para iniciar el seguimiento cronométrico.
+      </p>
+    </header>
+
+    <section>
+      <DateList client:load fechas={fechasOrdenadas} />
+    </section>
+
+    <div class="flex justify-center items-center gap-4 opacity-20">
+      <div class="h-px w-20 bg-linear-to-r from-transparent to-zinc-500"></div>
+      <div class="text-[10px] font-mono tracking-[0.5em] uppercase">Status: Online</div>
+      <div class="h-px w-20 bg-linear-to-l from-transparent to-zinc-500"></div>
+    </div>
+
+  </div>
 </Layout>
